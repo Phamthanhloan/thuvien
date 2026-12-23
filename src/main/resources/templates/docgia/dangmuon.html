@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sách đang mượn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h3>Sách đang mượn của <span th:text="${docGia.hoTen}"></span></h3>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="alert alert-warning" th:if="${docGia.trangThai.name() == 'BI_KHOA'}">Thẻ của bạn đang bị khóa.</div>
+    <div class="alert alert-warning" th:if="${docGia.hetHan}" th:text="'Thẻ đã hết hạn ngày ' + ${docGia.ngayHetHan}"></div>
+
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+        <tr><th>Phiếu</th><th>Mã sách</th><th>Tên sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Gia hạn</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="ct : ${dsDangMuon}">
+            <td th:text="${ct.phieuMuon.maPM}"></td>
+            <td th:text="${ct.sach.maSach}"></td>
+            <td th:text="${ct.sach.tenSach}"></td>
+            <td th:text="${ct.phieuMuon.ngayMuon}"></td>
+            <td>
+                <span th:text="${ct.phieuMuon.hanTra}"></span>
+                <span class="badge bg-danger" th:if="${ct.phieuMuon.quaHan}">Quá hạn</span>
+            </td>
+            <td>
+                <form method="post" th:action="@{/docgia/giahan/{id}(id=${ct.phieuMuon.id})}"
+                      th:if="${!ct.phieuMuon.quaHan and ct.phieuMuon.soLanGiaHan < 1}">
+                    <button class="btn btn-sm btn-outline-primary">Gia hạn +7 ngày</button>
+                </form>
+                <span class="text-muted small" th:if="${ct.phieuMuon.soLanGiaHan >= 1}">Đã gia hạn</span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(dsDangMuon)}"><td colspan="6" class="text-center text-muted">Bạn không có sách đang mượn</td></tr>
+        </tbody>
+    </table>
+
+    <h5 class="mt-4">Lịch sử phiếu mượn</h5>
+    <table class="table table-sm table-bordered">
+        <thead class="table-light"><tr><th>Phiếu</th><th>Ngày mượn</th><th>Hạn trả</th><th>Trạng thái</th><th class="text-end">Tiền phạt</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${lichSu}">
+            <td th:text="${p.maPM}"></td>
+            <td th:text="${p.ngayMuon}"></td>
+            <td th:text="${p.hanTra}"></td>
+            <td th:text="${p.trangThai.nhan}"></td>
+            <td class="text-end" th:text="${#numbers.formatInteger(p.tongTienPhat(), 0, 'POINT')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

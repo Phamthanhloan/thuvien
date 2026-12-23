@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Phiếu mượn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h3>Phiếu mượn / Trả sách</h3>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form class="row g-2 mb-3" method="get" th:action="@{/thuthu/phieu}">
+        <div class="col-md-5"><input class="form-control" name="q" th:value="${q}" placeholder="Mã phiếu, mã/tên độc giả"></div>
+        <div class="col-md-3">
+            <select class="form-select" name="trangThai">
+                <option value="">Tất cả trạng thái</option>
+                <option th:each="t : ${dsTrangThai}" th:value="${t}" th:text="${t.nhan}" th:selected="${t == trangThai}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-outline-primary">Tìm</button></div>
+    </form>
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-light">
+        <tr><th>Mã phiếu</th><th>Độc giả</th><th>Ngày mượn</th><th>Hạn trả</th><th>Trạng thái</th><th class="text-end">Tiền phạt</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${dsPhieu}">
+            <td th:text="${p.maPM}"></td>
+            <td th:text="${p.docGia.maDG} + ' - ' + ${p.docGia.hoTen}"></td>
+            <td th:text="${p.ngayMuon}"></td>
+            <td th:text="${p.hanTra}"></td>
+            <td>
+                <span class="badge bg-danger" th:if="${p.quaHan}">Quá hạn</span>
+                <span class="badge bg-primary" th:if="${!p.quaHan and p.trangThai.name() == 'DANG_MUON'}">Đang mượn</span>
+                <span class="badge bg-secondary" th:if="${p.trangThai.name() == 'DA_DONG'}">Đã đóng</span>
+            </td>
+            <td class="text-end" th:text="${#numbers.formatInteger(p.tongTienPhat(), 0, 'POINT')}"></td>
+            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/thuthu/phieu/{id}(id=${p.id})}">Chi tiết / Trả</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(dsPhieu)}"><td colspan="7" class="text-center text-muted">Không có phiếu</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

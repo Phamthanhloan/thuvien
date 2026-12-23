@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý sách')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Quản lý sách</h3>
+        <a class="btn btn-primary" th:href="@{/thuthu/sach/new}">+ Thêm sách</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form class="row g-2 mb-3" method="get" th:action="@{/thuthu/sach}">
+        <div class="col-md-6"><input class="form-control" name="q" th:value="${q}" placeholder="Tìm theo mã, tên sách, tác giả"></div>
+        <div class="col-auto"><button class="btn btn-outline-primary">Tìm kiếm</button></div>
+    </form>
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-light">
+        <tr><th>Mã</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>NXB</th><th>Năm</th>
+            <th class="text-end">Còn/Tổng</th><th class="text-end">Giá bìa</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${dsSach}">
+            <td th:text="${s.maSach}"></td>
+            <td th:text="${s.tenSach}"></td>
+            <td th:text="${s.tacGia}"></td>
+            <td th:text="${s.theLoai != null} ? ${s.theLoai.tenTL} : ''"></td>
+            <td th:text="${s.nxb != null} ? ${s.nxb.tenNXB} : ''"></td>
+            <td th:text="${s.namXB}"></td>
+            <td class="text-end" th:text="${s.soLuongCon} + '/' + ${s.soLuong}"></td>
+            <td class="text-end" th:text="${#numbers.formatInteger(s.giaBia, 0, 'POINT')}"></td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/thuthu/sach/{id}/edit(id=${s.id})}">Sửa</a>
+                <form class="d-inline" method="post" th:action="@{/thuthu/sach/{id}/delete(id=${s.id})}"
+                      onsubmit="return confirm('Xóa sách này?')">
+                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(dsSach)}"><td colspan="9" class="text-center text-muted">Không có sách</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

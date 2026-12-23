@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sách')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 720px">
+    <h3 th:text="${sua} ? 'Sửa sách' : 'Thêm sách'"></h3>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form method="post" th:action="@{/thuthu/sach/save}" th:object="${sach}" class="row g-3">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-4">
+            <label class="form-label">Mã sách</label>
+            <input class="form-control" th:field="*{maSach}" th:readonly="${sua}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('maSach')}" th:errors="*{maSach}"></div>
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">Tên sách</label>
+            <input class="form-control" th:field="*{tenSach}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('tenSach')}" th:errors="*{tenSach}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Tác giả</label>
+            <input class="form-control" th:field="*{tacGia}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Năm xuất bản</label>
+            <input type="number" class="form-control" th:field="*{namXB}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Thể loại</label>
+            <select class="form-select" name="theLoai.id">
+                <option value="">-- Chọn --</option>
+                <option th:each="t : ${dsTheLoai}" th:value="${t.id}" th:text="${t.tenTL}"
+                        th:selected="${sach.theLoai != null and sach.theLoai.id == t.id}"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Nhà xuất bản</label>
+            <select class="form-select" name="nxb.id">
+                <option value="">-- Chọn --</option>
+                <option th:each="n : ${dsNxb}" th:value="${n.id}" th:text="${n.tenNXB}"
+                        th:selected="${sach.nxb != null and sach.nxb.id == n.id}"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Số lượng (tổng)</label>
+            <input type="number" class="form-control" th:field="*{soLuong}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('soLuong')}" th:errors="*{soLuong}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Giá bìa (đ) - căn cứ tính phạt hỏng/mất</label>
+            <input type="number" class="form-control" th:field="*{giaBia}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('giaBia')}" th:errors="*{giaBia}"></div>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary" type="submit">Lưu</button>
+            <a class="btn btn-secondary" th:href="@{/thuthu/sach}">Hủy</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

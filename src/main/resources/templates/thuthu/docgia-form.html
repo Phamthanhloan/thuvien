@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Độc giả')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 720px">
+    <h3 th:text="${sua} ? 'Sửa độc giả' : 'Thêm độc giả'"></h3>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form method="post" th:action="@{/thuthu/docgia/save}" th:object="${docGia}" class="row g-3">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-4">
+            <label class="form-label">Mã độc giả</label>
+            <input class="form-control" th:field="*{maDG}" th:readonly="${sua}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('maDG')}" th:errors="*{maDG}"></div>
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">Họ tên</label>
+            <input class="form-control" th:field="*{hoTen}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Ngày sinh</label>
+            <input type="date" class="form-control" th:field="*{ngaySinh}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Số điện thoại</label>
+            <input class="form-control" th:field="*{sdt}">
+        </div>
+        <div class="col-md-12">
+            <label class="form-label">Địa chỉ</label>
+            <input class="form-control" th:field="*{diaChi}">
+        </div>
+        <div class="col-md-12">
+            <label class="form-label">Email</label>
+            <input class="form-control" th:field="*{email}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Ngày hết hạn thẻ</label>
+            <input type="date" class="form-control" th:field="*{ngayHetHan}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('ngayHetHan')}" th:errors="*{ngayHetHan}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Trạng thái thẻ</label>
+            <select class="form-select" th:field="*{trangThai}">
+                <option th:each="t : ${dsTrangThai}" th:value="${t}" th:text="${t.nhan}"></option>
+            </select>
+        </div>
+        <div class="col-12" th:unless="${sua}">
+            <div class="form-text">Hệ thống tự tạo tài khoản đăng nhập: tên = mã độc giả, mật khẩu mặc định 123456.</div>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary" type="submit">Lưu</button>
+            <a class="btn btn-secondary" th:href="@{/thuthu/docgia}">Hủy</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

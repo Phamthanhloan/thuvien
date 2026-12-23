@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập')}"></head>
+<body class="bg-light">
+<div class="container" style="max-width: 420px; margin-top: 10vh">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h4 class="text-center mb-4">📚 Quản lý thư viện</h4>
+            <div class="alert alert-danger" th:if="${param.error}">Sai tài khoản hoặc mật khẩu</div>
+            <div class="alert alert-info" th:if="${param.logout}">Bạn đã đăng xuất</div>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Tài khoản</label>
+                    <input type="text" name="username" class="form-control" autofocus required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Đăng nhập</button>
+            </form>
+            <p class="text-muted small mt-3 mb-0">Thủ thư: thuthu / admin123<br>Độc giả: DG001 / 123456</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

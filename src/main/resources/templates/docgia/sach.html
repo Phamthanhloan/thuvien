@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tra cứu sách')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h3>Tra cứu sách</h3>
+    <form class="row g-2 mb-3" method="get" th:action="@{/docgia/sach}">
+        <div class="col-md-6"><input class="form-control" name="q" th:value="${q}" placeholder="Tìm theo tên, tác giả hoặc mã sách"></div>
+        <div class="col-auto"><button class="btn btn-primary">Tìm kiếm</button></div>
+    </form>
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-light">
+        <tr><th>Mã</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>NXB</th><th>Năm</th><th>Tình trạng</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${dsSach}">
+            <td th:text="${s.maSach}"></td>
+            <td th:text="${s.tenSach}"></td>
+            <td th:text="${s.tacGia}"></td>
+            <td th:text="${s.theLoai != null} ? ${s.theLoai.tenTL} : ''"></td>
+            <td th:text="${s.nxb != null} ? ${s.nxb.tenNXB} : ''"></td>
+            <td th:text="${s.namXB}"></td>
+            <td>
+                <span class="badge bg-success" th:if="${s.soLuongCon > 0}" th:text="'Còn ' + ${s.soLuongCon} + ' cuốn'"></span>
+                <span class="badge bg-secondary" th:if="${s.soLuongCon <= 0}">Hết sách</span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(dsSach)}"><td colspan="7" class="text-center text-muted">Không tìm thấy sách</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

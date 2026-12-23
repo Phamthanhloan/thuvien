@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thống kê')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h3>Thống kê báo cáo</h3>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card text-bg-primary"><div class="card-body">
+            <div class="fs-2" th:text="${tk.tongSach}"></div>Đầu sách</div></div></div>
+        <div class="col-md-3"><div class="card text-bg-success"><div class="card-body">
+            <div class="fs-2" th:text="${tk.tongDocGia}"></div>Độc giả</div></div></div>
+        <div class="col-md-3"><div class="card text-bg-info"><div class="card-body">
+            <div class="fs-2" th:text="${tk.phieuDangMuon}"></div>Phiếu đang mượn</div></div></div>
+        <div class="col-md-3"><div class="card text-bg-danger"><div class="card-body">
+            <div class="fs-2" th:text="${#lists.size(tk.quaHan)}"></div>Phiếu quá hạn</div></div></div>
+    </div>
+
+    <h5>Báo cáo mượn - trả theo kỳ</h5>
+    <form class="row g-2 mb-3" method="get" th:action="@{/thuthu/thongke}">
+        <div class="col-auto"><input type="date" class="form-control" name="tu" th:value="${tu}"></div>
+        <div class="col-auto"><input type="date" class="form-control" name="den" th:value="${den}"></div>
+        <div class="col-auto"><button class="btn btn-outline-primary">Xem</button></div>
+    </form>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card"><div class="card-body">
+            <div class="fs-4" th:text="${tk.soPhieuMuon}"></div>Phiếu mượn trong kỳ</div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body">
+            <div class="fs-4" th:text="${tk.soSachTra}"></div>Cuốn sách đã trả trong kỳ</div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body">
+            <div class="fs-4" th:text="${tk.sachChuaTra}"></div>Cuốn sách đang chưa trả</div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body">
+            <div class="fs-4" th:text="${#numbers.formatInteger(tk.tongPhat, 0, 'POINT')} + 'đ'"></div>Tiền phạt thu trong kỳ</div></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <h5>Sách quá hạn chưa trả</h5>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light"><tr><th>Phiếu</th><th>Độc giả</th><th>Hạn trả</th><th>Số ngày trễ</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${tk.quaHan}">
+                    <td><a th:href="@{/thuthu/phieu/{id}(id=${p.id})}" th:text="${p.maPM}"></a></td>
+                    <td th:text="${p.docGia.maDG} + ' - ' + ${p.docGia.hoTen}"></td>
+                    <td th:text="${p.hanTra}"></td>
+                    <td th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(p.hanTra, T(java.time.LocalDate).now())}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(tk.quaHan)}"><td colspan="4" class="text-center text-muted">Không có phiếu quá hạn</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-lg-5">
+            <h5>Top 5 sách được mượn nhiều (trong kỳ)</h5>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light"><tr><th>Tên sách</th><th class="text-end">Lượt mượn</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${tk.topSach}"><td th:text="${s.ten}"></td><td class="text-end" th:text="${s.soLan}"></td></tr>
+                <tr th:if="${#lists.isEmpty(tk.topSach)}"><td colspan="2" class="text-center text-muted">Chưa có dữ liệu</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

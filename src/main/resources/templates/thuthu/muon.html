@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mượn sách')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 640px">
+    <h3>Lập phiếu mượn sách</h3>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="text-muted">Mỗi độc giả mượn tối đa <b th:text="${soToiDa}"></b> cuốn (tính cả sách đang mượn),
+        hạn trả <span th:text="${soNgayMuon}"></span> ngày. Thẻ phải còn hạn và không bị khóa.</p>
+    <form method="post" th:action="@{/thuthu/muon}" class="row g-3">
+        <div class="col-12">
+            <label class="form-label">Mã độc giả</label>
+            <input class="form-control" name="maDG" th:value="${maDG}" required autofocus>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Mã sách (nhập mỗi ô một cuốn)</label>
+            <div class="row g-2">
+                <div class="col-6" th:each="i : ${#numbers.sequence(0, soToiDa - 1)}">
+                    <input class="form-control" name="maSach" th:placeholder="'Sách ' + ${i + 1}"
+                           th:value="${maSachDaNhap != null and i < #lists.size(maSachDaNhap)} ? ${maSachDaNhap[i]} : ''">
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary" type="submit">Xác nhận mượn</button>
+            <a class="btn btn-outline-secondary" th:href="@{/thuthu/sach}">Tra cứu mã sách</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

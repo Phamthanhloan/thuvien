@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết phiếu')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h3>Phiếu mượn <span th:text="${phieu.maPM}"></span>
+        <span class="badge bg-danger" th:if="${phieu.quaHan}">Quá hạn</span>
+        <span class="badge bg-secondary" th:if="${phieu.trangThai.name() == 'DA_DONG'}">Đã đóng</span>
+    </h3>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <dl class="row">
+        <dt class="col-sm-2">Độc giả</dt><dd class="col-sm-10" th:text="${phieu.docGia.maDG} + ' - ' + ${phieu.docGia.hoTen}"></dd>
+        <dt class="col-sm-2">Thủ thư lập</dt><dd class="col-sm-10" th:text="${phieu.thuThu.hoTen}"></dd>
+        <dt class="col-sm-2">Ngày mượn</dt><dd class="col-sm-10" th:text="${phieu.ngayMuon}"></dd>
+        <dt class="col-sm-2">Hạn trả</dt><dd class="col-sm-10">
+            <span th:text="${phieu.hanTra}"></span>
+            <span class="text-muted" th:text="'(đã gia hạn ' + ${phieu.soLanGiaHan} + ' lần)'"></span></dd>
+    </dl>
+    <form th:if="${phieu.trangThai.name() == 'DANG_MUON' and !phieu.quaHan}" class="mb-3" method="post"
+          th:action="@{/thuthu/phieu/{id}/giahan(id=${phieu.id})}">
+        <button class="btn btn-outline-primary btn-sm">Gia hạn thêm 7 ngày</button>
+    </form>
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+        <tr><th>Mã sách</th><th>Tên sách</th><th>Ngày trả</th><th>Tình trạng</th><th class="text-end">Tiền phạt</th><th style="width: 320px">Trả sách</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="ct : ${phieu.chiTiet}">
+            <td th:text="${ct.sach.maSach}"></td>
+            <td th:text="${ct.sach.tenSach}"></td>
+            <td th:text="${ct.ngayTra}"></td>
+            <td th:text="${ct.tinhTrangSach != null} ? ${ct.tinhTrangSach.nhan} : ''"></td>
+            <td class="text-end" th:text="${ct.daTra()} ? ${#numbers.formatInteger(ct.tienPhat, 0, 'POINT')} : ''"></td>
+            <td>
+                <form th:unless="${ct.daTra()}" method="post" class="d-flex gap-2 align-items-center"
+                      th:action="@{/thuthu/tra/{id}(id=${ct.id})}">
+                    <select class="form-select form-select-sm" name="tinhTrang">
+                        <option th:each="t : ${dsTinhTrang}" th:value="${t}" th:text="${t.nhan}"></option>
+                    </select>
+                    <button class="btn btn-sm btn-success text-nowrap">Nhận trả & thu phạt</button>
+                </form>
+                <div class="small text-danger" th:if="${!ct.daTra() and ct.soNgayQuaHan(T(java.time.LocalDate).now()) > 0}"
+                     th:text="'Quá hạn ' + ${ct.soNgayQuaHan(T(java.time.LocalDate).now())} + ' ngày, phạt tạm tính '
+                     + ${#numbers.formatInteger(ct.phatQuaHanTamTinh(), 0, 'POINT')} + 'đ'"></div>
+            </td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr><th colspan="4" class="text-end">Tổng tiền phạt</th>
+            <th class="text-end" th:text="${#numbers.formatInteger(phieu.tongTienPhat(), 0, 'POINT')}"></th><th></th></tr>
+        </tfoot>
+    </table>
+    <p class="text-muted small">Phạt quá hạn 2.000đ/ngày/cuốn; sách hỏng phạt 50% giá bìa; mất phạt 100% giá bìa.</p>
+    <a class="btn btn-secondary" th:href="@{/thuthu/phieu}">← Danh sách phiếu</a>
+</div>
+</body>
+</html>
